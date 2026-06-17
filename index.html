@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wanderboat Competitive Growth Benchmark</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,650&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1d2320;
+      --muted: #69746d;
+      --paper: #fbf7ed;
+      --paper-2: #efe7d5;
+      --sage: #8ba986;
+      --moss: #445947;
+      --tomato: #e76545;
+      --gold: #c59639;
+      --blue: #4a7c96;
+      --line: rgba(29, 35, 32, 0.13);
+      --shadow: 0 24px 70px rgba(45, 39, 28, 0.16);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(231, 101, 69, 0.15), transparent 22vw),
+        radial-gradient(circle at 92% 20%, rgba(74, 124, 150, 0.13), transparent 26vw),
+        linear-gradient(135deg, #fbf7ed 0%, #f5eedf 46%, #efe6d2 100%);
+      font-family: "IBM Plex Sans", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, a { font-family: inherit; }
+    a { color: inherit; }
+
+    .deck-nav {
+      position: fixed;
+      z-index: 20;
+      top: clamp(10px, 1.8vh, 18px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1040px, calc(100vw - 28px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(7px, 1vh, 10px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      background: rgba(251, 247, 237, 0.78);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(45, 39, 28, 0.08);
+      border-radius: 999px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 1vw, 12px);
+      padding-left: clamp(8px, 1vw, 12px);
+      font-size: clamp(11px, 1vw, 13px);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: clamp(12px, 1.3vw, 16px);
+      height: clamp(12px, 1.3vw, 16px);
+      border-radius: 50%;
+      background: conic-gradient(from 210deg, var(--tomato), var(--gold), var(--sage), var(--blue), var(--tomato));
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: clamp(5px, 0.8vw, 8px);
+    }
+    .pill {
+      min-height: clamp(30px, 4vh, 38px);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 0 clamp(10px, 1.4vw, 16px);
+      cursor: pointer;
+      font-size: clamp(11px, 1vw, 13px);
+      transition: 160ms ease;
+    }
+    .pill:hover, .pill.active { background: var(--ink); color: var(--paper); }
+
+    .slide {
+      position: relative;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      padding: clamp(72px, 12vh, 112px) clamp(18px, 4vw, 64px) clamp(26px, 5vh, 46px);
+      border-bottom: 1px solid var(--line);
+    }
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: clamp(18px, 3vw, 42px);
+      pointer-events: none;
+      border: 1px solid rgba(29, 35, 32, 0.08);
+      border-radius: 18px;
+    }
+
+    .canvas {
+      width: min(1180px, 100%);
+      max-height: calc(100dvh - clamp(108px, 17vh, 160px));
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      margin: 0 0 clamp(8px, 1.5vh, 14px);
+      color: var(--tomato);
+      font-size: clamp(11px, 1.1vw, 14px);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    h1, h2, h3 {
+      margin: 0;
+      font-family: "Newsreader", serif;
+      letter-spacing: 0;
+      line-height: 0.95;
+      color: var(--ink);
+    }
+    h1 { font-size: clamp(44px, 8.6vw, 116px); max-width: 1020px; }
+    h2 { font-size: clamp(34px, 5.3vw, 74px); max-width: 980px; }
+    h3 { font-size: clamp(21px, 2.4vw, 34px); line-height: 1.05; }
+    p, li { font-size: clamp(14px, 1.45vw, 20px); line-height: 1.42; }
+    p { margin: 0; }
+    .lead {
+      margin-top: clamp(14px, 2.2vh, 24px);
+      max-width: 810px;
+      color: var(--moss);
+      font-size: clamp(17px, 2vw, 28px);
+      line-height: 1.32;
+    }
+    .small { font-size: clamp(11px, 1vw, 13px); color: var(--muted); line-height: 1.35; }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1.03fr 0.97fr;
+      align-items: center;
+      gap: clamp(18px, 4vw, 56px);
+    }
+    .grid-2, .grid-3, .grid-4 {
+      display: grid;
+      gap: clamp(10px, 1.4vw, 18px);
+    }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .card, .metric, .source-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.48);
+      box-shadow: 0 12px 35px rgba(45, 39, 28, 0.06);
+    }
+    .card { padding: clamp(14px, 2vw, 24px); }
+    .card h3, .metric strong { margin-bottom: clamp(6px, 0.9vh, 10px); display: block; }
+    .card p { color: var(--moss); font-size: clamp(13px, 1.25vw, 17px); }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: clamp(6px, 0.8vw, 10px); margin-top: clamp(16px, 2vh, 24px); }
+    .tag {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 999px;
+      padding: clamp(6px, 0.8vw, 9px) clamp(9px, 1.2vw, 14px);
+      color: var(--moss);
+      font-size: clamp(11px, 1vw, 14px);
+      white-space: nowrap;
+    }
+
+    .market-map {
+      position: relative;
+      height: min(58vh, 520px);
+      min-height: 350px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background:
+        linear-gradient(90deg, transparent 49.8%, rgba(29,35,32,.13) 50%, transparent 50.2%),
+        linear-gradient(0deg, transparent 49.8%, rgba(29,35,32,.13) 50%, transparent 50.2%),
+        rgba(255, 255, 255, 0.43);
+      box-shadow: var(--shadow);
+      padding: clamp(14px, 2vw, 24px);
+    }
+    .axis {
+      position: absolute;
+      font-size: clamp(10px, 0.9vw, 12px);
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .axis.top { top: clamp(10px, 1.2vw, 16px); left: 50%; transform: translateX(-50%); }
+    .axis.bottom { bottom: clamp(10px, 1.2vw, 16px); left: 50%; transform: translateX(-50%); }
+    .axis.left { left: clamp(10px, 1.2vw, 16px); top: 50%; transform: translateY(-50%) rotate(-90deg); transform-origin: left center; }
+    .axis.right { right: clamp(10px, 1.2vw, 16px); top: 50%; transform: translateY(-50%) rotate(90deg); transform-origin: right center; }
+    .bubble {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      min-width: clamp(76px, 9vw, 112px);
+      min-height: clamp(42px, 5vw, 58px);
+      padding: clamp(6px, 0.8vw, 10px);
+      border-radius: 999px;
+      border: 1px solid rgba(29,35,32,.12);
+      background: rgba(251,247,237,.86);
+      box-shadow: 0 10px 30px rgba(45,39,28,.12);
+      font-weight: 700;
+      font-size: clamp(11px, 1vw, 14px);
+    }
+    .bubble small { display: block; font-weight: 500; color: var(--muted); font-size: clamp(9px, 0.8vw, 11px); }
+
+    .metric {
+      padding: clamp(12px, 1.8vw, 22px);
+      min-height: clamp(112px, 16vh, 160px);
+    }
+    .metric strong {
+      color: var(--tomato);
+      font-family: "Newsreader", serif;
+      font-size: clamp(25px, 3.6vw, 48px);
+      line-height: 0.95;
+    }
+    .metric span { color: var(--ink); font-size: clamp(13px, 1.2vw, 16px); font-weight: 700; }
+    .metric p { margin-top: clamp(6px, 0.9vh, 10px); color: var(--muted); font-size: clamp(11px, 1vw, 14px); }
+
+    .phone-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(10px, 1.4vw, 18px);
+      max-height: min(57vh, 520px);
+    }
+    .phone {
+      width: min(29vw, 210px);
+      max-width: 210px;
+      border-radius: 24px;
+      border: 8px solid #20231f;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      background: #20231f;
+    }
+    .phone img { display: block; width: 100%; height: auto; }
+    .phone.small-phone { width: min(22vw, 165px); transform: translateY(12px); opacity: .94; }
+    .wide-shot {
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.65);
+      box-shadow: var(--shadow);
+      background: #111;
+    }
+    .wide-shot img { width: 100%; display: block; max-height: min(48vh, 420px); object-fit: cover; }
+
+    .loop {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: clamp(8px, 1vw, 12px);
+      align-items: stretch;
+      margin-top: clamp(18px, 3vh, 32px);
+    }
+    .loop-step {
+      padding: clamp(12px, 1.6vw, 18px);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.5);
+      border-radius: var(--radius);
+      min-height: clamp(116px, 17vh, 155px);
+      position: relative;
+    }
+    .loop-step b { display: block; font-size: clamp(13px, 1.25vw, 17px); margin-bottom: 8px; }
+    .loop-step p { font-size: clamp(11px, 1vw, 14px); color: var(--muted); }
+    .loop-step::after {
+      content: ">";
+      position: absolute;
+      right: -11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--tomato);
+      font-weight: 700;
+    }
+    .loop-step:last-child::after { display: none; }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+      background: rgba(255,255,255,.52);
+      box-shadow: var(--shadow);
+      font-size: clamp(11px, 1vw, 14px);
+    }
+    .table th, .table td {
+      border-bottom: 1px solid var(--line);
+      padding: clamp(8px, 1.1vw, 13px);
+      vertical-align: top;
+      text-align: left;
+      line-height: 1.3;
+    }
+    .table th {
+      color: var(--moss);
+      font-weight: 700;
+      background: rgba(139,169,134,.18);
+    }
+    .table tr:last-child td { border-bottom: 0; }
+
+    .quote-box {
+      padding: clamp(20px, 3vw, 38px);
+      border-left: 6px solid var(--tomato);
+      background: rgba(255,255,255,.5);
+      box-shadow: var(--shadow);
+      border-radius: 0 14px 14px 0;
+    }
+    .quote-box p {
+      font-family: "Newsreader", serif;
+      font-size: clamp(25px, 3.8vw, 54px);
+      line-height: 1.02;
+      color: var(--ink);
+    }
+
+    .source-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(10px, 1.3vw, 16px);
+      margin-top: clamp(12px, 2vh, 22px);
+    }
+    .source-card { padding: clamp(10px, 1.4vw, 16px); }
+    .source-card b { display: block; font-size: clamp(12px, 1vw, 14px); margin-bottom: 4px; }
+    .source-card a { color: var(--blue); font-size: clamp(10px, .95vw, 12px); overflow-wrap: anywhere; }
+
+    .tool-matrix {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(10px, 1.3vw, 16px);
+      margin-top: clamp(18px, 3vh, 32px);
+    }
+    .tool-card {
+      min-height: clamp(230px, 34vh, 330px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(14px, 1.8vw, 22px);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.5);
+      box-shadow: 0 14px 40px rgba(45,39,28,.08);
+    }
+    .tool-card h3 { font-size: clamp(24px, 3vw, 42px); }
+    .tool-card .role {
+      margin-top: clamp(8px, 1vh, 12px);
+      color: var(--tomato);
+      font-weight: 700;
+      font-size: clamp(12px, 1vw, 14px);
+    }
+    .tool-card p {
+      margin-top: clamp(8px, 1.1vh, 12px);
+      color: var(--moss);
+      font-size: clamp(12px, 1.15vw, 16px);
+      line-height: 1.32;
+    }
+    .tool-note {
+      margin-top: clamp(16px, 2.4vh, 26px);
+      padding: clamp(14px, 1.8vw, 20px);
+      border-left: 5px solid var(--blue);
+      background: rgba(255,255,255,.45);
+      border-radius: 0 12px 12px 0;
+    }
+
+    .trigger-grid, .translation-grid, .output-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: clamp(9px, 1.2vw, 15px);
+      margin-top: clamp(16px, 2.6vh, 28px);
+    }
+    .trigger-card, .translation-card, .output-card, .score-card, .phase-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.5);
+      box-shadow: 0 14px 38px rgba(45,39,28,.07);
+    }
+    .trigger-card {
+      min-height: clamp(218px, 31vh, 300px);
+      padding: clamp(13px, 1.7vw, 21px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .trigger-card h3 { font-size: clamp(22px, 2.6vw, 38px); }
+    .trigger-card .why {
+      margin-top: clamp(8px, 1vh, 12px);
+      color: var(--tomato);
+      font-weight: 700;
+      font-size: clamp(12px, 1vw, 14px);
+    }
+    .trigger-card p,
+    .translation-card p,
+    .output-card p,
+    .score-card p {
+      margin-top: clamp(7px, 1vh, 10px);
+      color: var(--moss);
+      font-size: clamp(11px, 1.05vw, 15px);
+      line-height: 1.28;
+    }
+
+    .translation-card {
+      min-height: clamp(180px, 26vh, 245px);
+      padding: clamp(13px, 1.7vw, 21px);
+    }
+    .translation-card .num {
+      display: inline-grid;
+      place-items: center;
+      width: clamp(28px, 3vw, 38px);
+      height: clamp(28px, 3vw, 38px);
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--paper);
+      font-weight: 700;
+      font-size: clamp(12px, 1vw, 14px);
+      margin-bottom: clamp(9px, 1.2vh, 13px);
+    }
+    .translation-card h3, .output-card h3 { font-size: clamp(20px, 2.3vw, 34px); }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(12px, 1.7vw, 22px);
+      margin-top: clamp(18px, 3vh, 32px);
+    }
+    .phase-card {
+      min-height: clamp(310px, 45vh, 430px);
+      padding: clamp(16px, 2.1vw, 26px);
+    }
+    .phase-card .week {
+      color: var(--tomato);
+      font-weight: 800;
+      font-size: clamp(12px, 1vw, 14px);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+    .phase-card h3 {
+      margin-top: clamp(8px, 1.2vh, 12px);
+      font-size: clamp(25px, 3vw, 42px);
+    }
+    .phase-card ul {
+      padding-left: 1.05em;
+      margin: clamp(12px, 1.8vh, 18px) 0 0;
+      color: var(--moss);
+    }
+    .phase-card li {
+      font-size: clamp(12px, 1.1vw, 16px);
+      line-height: 1.28;
+      margin: 0 0 clamp(5px, .8vh, 8px);
+    }
+
+    .output-card {
+      min-height: clamp(182px, 26vh, 245px);
+      padding: clamp(13px, 1.7vw, 20px);
+      position: relative;
+      overflow: hidden;
+    }
+    .output-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, var(--tomato), var(--gold), var(--sage));
+    }
+    .output-card h3 { margin-top: clamp(6px, .8vh, 10px); }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(10px, 1.4vw, 18px);
+      margin-top: clamp(18px, 3vh, 32px);
+    }
+    .score-card {
+      min-height: clamp(230px, 34vh, 320px);
+      padding: clamp(14px, 1.8vw, 22px);
+    }
+    .score-card h3 {
+      font-size: clamp(23px, 2.7vw, 38px);
+      margin-bottom: clamp(10px, 1.4vh, 14px);
+    }
+    .score-card p {
+      padding-top: clamp(7px, .9vh, 10px);
+      border-top: 1px solid var(--line);
+    }
+
+    .slide-number {
+      position: absolute;
+      right: clamp(22px, 4vw, 64px);
+      bottom: clamp(15px, 2.4vh, 26px);
+      color: rgba(29,35,32,.38);
+      font-size: clamp(11px, 1vw, 14px);
+      z-index: 2;
+    }
+
+    body.lang-en #s8 h2 { font-size: clamp(30px, 4.8vw, 64px); }
+    body.lang-en #s8 .grid-2 { gap: clamp(8px, 1vw, 13px); }
+    body.lang-en #s8 .card { padding: clamp(12px, 1.55vw, 19px); }
+
+    [data-lang="en"] { display: none !important; }
+    body.lang-en [data-lang="zh"] { display: none !important; }
+    body.lang-en [data-lang="en"] { display: revert !important; }
+    body.lang-en .block[data-lang="en"] { display: block !important; }
+    body.lang-en .grid-2[data-lang="en"],
+    body.lang-en .grid-3[data-lang="en"],
+    body.lang-en .grid-4[data-lang="en"],
+    body.lang-en .loop[data-lang="en"],
+    body.lang-en .source-grid[data-lang="en"] { display: grid !important; }
+    body.lang-en tr[data-lang="en"] { display: table-row !important; }
+    body.lang-en [data-lang="zh"].grid-2,
+    body.lang-en [data-lang="zh"].grid-3,
+    body.lang-en [data-lang="zh"].grid-4,
+    body.lang-en [data-lang="zh"].loop,
+    body.lang-en [data-lang="zh"].source-grid { display: none !important; }
+
+    @media (max-width: 900px) {
+      .split, .grid-4 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .phone.small-phone { display: none; }
+      #s5 .phone-row,
+      #s6 .wide-shot,
+      #s7 .phone-row,
+      #s8 .phone-row { display: none; }
+      .loop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .loop-step::after { display: none; }
+      .metric { min-height: auto; }
+    }
+
+    @media (max-width: 600px) {
+      .deck-nav { width: calc(100vw - 18px); }
+      .brand-mark span:last-child { display: none; }
+      .slide { padding: 64px 14px 18px; }
+      .slide::before { inset: 10px; border-radius: 12px; }
+      .canvas { max-height: calc(100dvh - 82px); }
+      h1 { font-size: clamp(36px, 11vw, 52px); }
+      h2 { font-size: clamp(26px, 8.5vw, 38px); line-height: 0.98; }
+      h3 { font-size: clamp(18px, 5.8vw, 24px); }
+      p, li { font-size: clamp(12px, 3.7vw, 15px); line-height: 1.25; }
+      .lead { font-size: clamp(15px, 4.4vw, 19px); }
+      .grid-2, .grid-3 { gap: 8px; }
+      .card { padding: 10px; }
+      .phone-row { max-height: 26vh; }
+      .phone { max-width: 128px; border-width: 5px; border-radius: 18px; }
+      .loop { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+      .loop-step { min-height: 78px; padding: 7px; }
+      .loop-step b { font-size: 11px; margin-bottom: 4px; }
+      .loop-step p { font-size: 9px; line-height: 1.15; }
+      .quote-box { margin-top: 10px !important; padding: 12px; border-left-width: 4px; }
+      .quote-box p { font-size: clamp(20px, 7vw, 28px); }
+      .table th, .table td { padding: 6px; font-size: 9px; }
+      .source-grid { grid-template-columns: 1fr; gap: 7px; }
+      .source-card { padding: 8px; }
+      #s16 .small { display: none; }
+      .tool-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+      .tool-card { min-height: 138px; padding: 9px; border-radius: 8px; }
+      .tool-card h3 { font-size: 20px; }
+      .tool-card .role { font-size: 10px; margin-top: 4px; }
+      .tool-card p { font-size: 9px; line-height: 1.18; margin-top: 4px; }
+      .tool-note { display: none; }
+      .trigger-grid, .translation-grid, .output-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+      .trigger-card, .translation-card, .output-card { min-height: 118px; padding: 8px; border-radius: 8px; }
+      .trigger-card h3, .translation-card h3, .output-card h3 { font-size: 18px; }
+      .trigger-card .why { font-size: 9px; margin-top: 3px; }
+      .trigger-card p, .translation-card p, .output-card p { font-size: 9px; line-height: 1.16; margin-top: 4px; }
+      .translation-card .num { width: 22px; height: 22px; font-size: 10px; margin-bottom: 4px; }
+      .timeline { grid-template-columns: 1fr; gap: 7px; margin-top: 10px; }
+      .phase-card { min-height: 120px; padding: 9px; border-radius: 8px; }
+      .phase-card h3 { font-size: 20px; margin-top: 3px; }
+      .phase-card .week { font-size: 9px; }
+      .phase-card ul { margin-top: 5px; }
+      .phase-card li { font-size: 9px; line-height: 1.15; margin-bottom: 2px; }
+      .score-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+      .score-card { min-height: 118px; padding: 9px; border-radius: 8px; }
+      .score-card h3 { font-size: 18px; margin-bottom: 4px; }
+      .score-card p { font-size: 9px; line-height: 1.16; padding-top: 4px; }
+    }
+
+    @media (max-height: 700px) {
+      .slide { padding-top: 62px; }
+      .canvas { max-height: calc(100dvh - 90px); }
+      p, li { line-height: 1.28; }
+      .phone { max-width: 160px; border-width: 6px; }
+      .phone.small-phone { max-width: 125px; }
+      .metric { min-height: 95px; }
+      .loop-step { min-height: 90px; }
+    }
+
+    @media (max-height: 760px) {
+      h2 { font-size: clamp(28px, 4.6vw, 58px); }
+      .lead { font-size: clamp(15px, 1.75vw, 22px); }
+      .card { padding: clamp(11px, 1.5vw, 18px); }
+      .card p { font-size: clamp(11px, 1.05vw, 15px); line-height: 1.24; }
+      .phone { max-width: 150px; border-width: 6px; }
+      .phone.small-phone { max-width: 112px; }
+      .market-map { height: min(52vh, 420px); min-height: 312px; }
+      .grid-2, .grid-3, .grid-4 { gap: clamp(8px, 1vw, 13px); }
+      #s8 .phone-row, #s7 .phone-row { max-height: 44vh; }
+      body.lang-en #s8 .card p,
+      body.lang-en #s7 .card p { font-size: clamp(10px, .95vw, 13px); }
+      .tool-card { min-height: 190px; }
+      .tool-card p { font-size: clamp(10px, .95vw, 13px); line-height: 1.22; }
+      .trigger-card { min-height: 175px; }
+      .trigger-card p,
+      .translation-card p,
+      .output-card p,
+      .score-card p { font-size: clamp(10px, .95vw, 13px); line-height: 1.2; }
+      .phase-card { min-height: 250px; }
+      .phase-card li { font-size: clamp(10px, .95vw, 13px); line-height: 1.18; }
+    }
+
+    @media (max-height: 600px) {
+      .tag-row, .small-hide { display: none; }
+      h1 { font-size: clamp(36px, 7vw, 76px); }
+      h2 { font-size: clamp(28px, 4.8vw, 54px); }
+      .phone { max-width: 126px; }
+      .wide-shot img { max-height: 34vh; }
+      .market-map { min-height: 300px; height: 50vh; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="deck-nav" aria-label="Presentation controls">
+    <div class="brand-mark"><span class="brand-dot"></span><span>Wanderboat benchmark deck</span></div>
+    <div class="controls">
+      <button class="pill active" id="zhBtn" type="button">中文</button>
+      <button class="pill" id="enBtn" type="button">English</button>
+      <button class="pill" id="prevBtn" type="button">↑</button>
+      <button class="pill" id="nextBtn" type="button">↓</button>
+    </div>
+  </nav>
+
+  <main>
+    <section class="slide" id="s1">
+      <div class="canvas">
+        <p class="eyebrow">Community-Led Local Discovery Benchmark</p>
+        <h1 data-lang="zh">把 AI 推荐转化为真实的城市信任</h1>
+        <h1 data-lang="en">Turning AI recommendations into city-level trust</h1>
+        <p class="lead" data-lang="zh">这份 benchmark 关注一个核心问题：本地发现平台如何触达用户、激活参与、沉淀内容，并与本地商家共同形成可持续的城市增长模型。</p>
+        <p class="lead" data-lang="en">A competitive benchmark on how local discovery platforms turn inspiration into action through trusted users, creators, offline activations, and merchant partnerships.</p>
+        <div class="tag-row">
+          <span class="tag">User reach</span><span class="tag">Community growth</span><span class="tag">Offline activation</span><span class="tag">Merchant partnerships</span><span class="tag">City playbook</span>
+        </div>
+      </div>
+      <span class="slide-number">01</span>
+    </section>
+
+    <section class="slide" id="s2">
+      <div class="canvas split">
+        <div>
+          <p class="eyebrow">Executive takeaways</p>
+          <h2 data-lang="zh">本地出行决策通常由四类入口共同影响</h2>
+          <h2 data-lang="en">Local outing decisions are shaped by four entry points.</h2>
+          <p class="lead" data-lang="zh">Wanderboat 的机会在导航之前：帮助用户判断当下想要什么体验、适合和谁一起去、哪个地点更符合此刻的 mood。</p>
+          <p class="lead" data-lang="en">Wanderboat’s opportunity sits before navigation: helping people decide what kind of experience they want, who it fits, and which place matches the moment.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h3 data-lang="zh">工具入口</h3><h3 data-lang="en">Utility</h3><p data-lang="zh">Google Maps / Yelp 解决“在哪里、靠不靠谱、怎么去”。</p><p data-lang="en">Google Maps and Yelp solve access, validation, and utility.</p></div>
+          <div class="card"><h3 data-lang="zh">灵感入口</h3><h3 data-lang="en">Inspiration</h3><p data-lang="zh">TikTok / Instagram 让用户先被某个地方或场景种草。</p><p data-lang="en">TikTok and Instagram create local lifestyle inspiration.</p></div>
+          <div class="card"><h3 data-lang="zh">信任入口</h3><h3 data-lang="en">Trust</h3><p data-lang="zh">Beli / Yelp Elite 用朋友推荐和本地达人降低决策成本。</p><p data-lang="en">Beli and Yelp Elite turn social proof into trust.</p></div>
+          <div class="card"><h3 data-lang="zh">行动入口</h3><h3 data-lang="en">Action</h3><p data-lang="zh">Fever / Eventbrite 让用户从“想去”走到报名、到场、消费。</p><p data-lang="en">Fever and Eventbrite close the loop from discovery to attendance.</p></div>
+        </div>
+      </div>
+      <span class="slide-number">02</span>
+    </section>
+
+    <section class="slide" id="s3">
+      <div class="canvas">
+        <p class="eyebrow">Market landscape</p>
+        <h2 data-lang="zh">市场位置可以按用户入口与决策环节拆解</h2>
+        <h2 data-lang="en">Market position by user entry point and decision layer</h2>
+        <div class="market-map" aria-label="Competitive landscape map">
+          <span class="axis top"><span data-lang="zh">偏社交 / 偏感性</span><span data-lang="en">Social / Emotional</span></span>
+          <span class="axis bottom"><span data-lang="zh">偏工具 / 偏交易</span><span data-lang="en">Utility / Transactional</span></span>
+          <span class="axis left"><span data-lang="zh">文字点评</span><span data-lang="en">Static reviews</span></span>
+          <span class="axis right"><span data-lang="zh">实时视频</span><span data-lang="en">Real-time visual</span></span>
+          <div class="bubble" style="left: 9%; top: 62%;">Google Maps<small><span data-lang="zh">默认地图入口</span><span data-lang="en">default utility</span></small></div>
+          <div class="bubble" style="left: 23%; top: 54%;">Yelp<small><span data-lang="zh">点评信任</span><span data-lang="en">review trust</span></small></div>
+          <div class="bubble" style="left: 62%; top: 15%;">TikTok / IG<small><span data-lang="zh">内容种草</span><span data-lang="en">inspiration</span></small></div>
+          <div class="bubble" style="left: 71%; top: 39%;">Atmosfy<small><span data-lang="zh">视频看现场</span><span data-lang="en">video places</span></small></div>
+          <div class="bubble" style="left: 39%; top: 28%;">Beli<small><span data-lang="zh">朋友口味</span><span data-lang="en">friend taste</span></small></div>
+          <div class="bubble" style="left: 58%; top: 69%;">Fever<small><span data-lang="zh">活动转化</span><span data-lang="en">action layer</span></small></div>
+          <div class="bubble" style="left: 44%; top: 47%; background:#1d2320; color:#fbf7ed;">Wanderboat<small style="color:#efe7d5;"><span data-lang="zh">AI + 本地社区</span><span data-lang="en">AI + local community</span></small></div>
+        </div>
+      </div>
+      <span class="slide-number">03</span>
+    </section>
+
+    <section class="slide" id="s4">
+      <div class="canvas">
+        <p class="eyebrow">Scale proxies</p>
+        <h2 data-lang="zh">量级信号反映不同平台掌握的入口能力</h2>
+        <h2 data-lang="en">Scale signals show which entry points each platform owns.</h2>
+        <div class="grid-4">
+          <div class="metric"><strong>2B+</strong><span>Google Maps MAU</span><p data-lang="zh">用户要查地址、路线、营业时间，第一反应通常还是地图。</p><p data-lang="en">The default infrastructure for local search and navigation.</p></div>
+          <div class="metric"><strong>28M</strong><span>Yelp monthly app devices</span><p data-lang="zh">在美国，本地点评和商家广告仍然很有规模。</p><p data-lang="en">A scaled U.S. review and local advertising platform.</p></div>
+          <div class="metric"><strong>270M</strong><span>Eventbrite tickets</span><p data-lang="zh">活动平台的价值在于掌握“报名和到场”这一步。</p><p data-lang="en">Infrastructure for event attendance and ticketing.</p></div>
+          <div class="metric"><strong>20K+</strong><span>Atmosfy cities</span><p data-lang="zh">用短视频看地点氛围，是一个正在增长的新入口。</p><p data-lang="en">A key signal for video-first place discovery.</p></div>
+        </div>
+        <p class="small" style="margin-top:18px;" data-lang="zh">这些数字口径并不完全一致，更适合作为用户入口、内容供给和交易转化能力的方向性参考。</p>
+        <p class="small" style="margin-top:18px;" data-lang="en">These figures are not apples-to-apples market shares. They are directional proxies for reach, supply, transaction volume, and city coverage.</p>
+      </div>
+      <span class="slide-number">04</span>
+    </section>
+
+    <section class="slide" id="s5">
+      <div class="canvas split">
+        <div>
+          <p class="eyebrow">Benchmark 1 / Yelp</p>
+          <h2 data-lang="zh">Yelp：以核心贡献者建立本地信任网络</h2>
+          <h2 data-lang="en">Yelp builds local trust through core contributors.</h2>
+          <div class="loop">
+            <div class="loop-step"><b data-lang="zh">找人</b><b data-lang="en">Identify</b><p data-lang="zh">先找到真实活跃、愿意分享本地体验的人。</p><p data-lang="en">Find authentic, active, high-quality local contributors.</p></div>
+            <div class="loop-step"><b data-lang="zh">给身份</b><b data-lang="en">Status</b><p data-lang="zh">Elite 身份让用户觉得自己是城市里的“懂行人”。</p><p data-lang="en">Elite status creates identity and contribution motivation.</p></div>
+            <div class="loop-step"><b data-lang="zh">办活动</b><b data-lang="en">Events</b><p data-lang="zh">用线下体验把用户、商家和社区拉到一起。</p><p data-lang="en">Offline experiences connect users, merchants, and the city.</p></div>
+            <div class="loop-step"><b data-lang="zh">产内容</b><b data-lang="en">Content</b><p data-lang="zh">活动后自然产生点评、照片和社交分享。</p><p data-lang="en">Events convert into reviews, photos, and social proof.</p></div>
+            <div class="loop-step"><b data-lang="zh">建信任</b><b data-lang="en">Trust</b><p data-lang="zh">真实内容越多，平台和商家的信任感越强。</p><p data-lang="en">Trusted content improves platform value and merchant demand.</p></div>
+          </div>
+        </div>
+        <div class="phone-row">
+          <div class="phone small-phone"><img src="assets/yelp-2.jpg" alt="Yelp app screenshot from App Store"></div>
+          <div class="phone"><img src="assets/yelp-1.jpg" alt="Yelp app screenshot from App Store"></div>
+          <div class="phone small-phone"><img src="assets/yelp-3.jpg" alt="Yelp app screenshot from App Store"></div>
+        </div>
+      </div>
+      <span class="slide-number">05</span>
+    </section>
+
+    <section class="slide" id="s6">
+      <div class="canvas split">
+        <div class="wide-shot"><img src="assets/atmosfy-techcrunch.jpg" alt="Atmosfy product interface image from TechCrunch"></div>
+        <div>
+          <p class="eyebrow">Benchmark 2 / Atmosfy</p>
+          <h2 data-lang="zh">Atmosfy：用短视频呈现地点的真实氛围</h2>
+          <h2 data-lang="en">Atmosfy makes local atmosphere visible through short video.</h2>
+          <div class="grid-2" style="margin-top:clamp(14px,2vh,24px);">
+            <div class="card"><h3 data-lang="zh">内容供给来源</h3><h3 data-lang="en">Creator supply</h3><p data-lang="zh">鼓励本地用户和创作者上传餐厅、酒吧、活动现场的视频。</p><p data-lang="en">Encourages authentic, in-the-moment videos from locals and visitors.</p></div>
+            <div class="card"><h3 data-lang="zh">地点内容资产化</h3><h3 data-lang="en">Location graph</h3><p data-lang="zh">每条视频都绑定到具体地点，之后可以被搜索、推荐、放到地图里。</p><p data-lang="en">Every video is tied to a place, making content searchable and mappable.</p></div>
+            <div class="card"><h3 data-lang="zh">氛围信号</h3><h3 data-lang="en">Vibe signal</h3><p data-lang="zh">文字点评很难说清“适不适合约会、热不热闹、氛围好不好”，视频更直观。</p><p data-lang="en">Video captures the atmosphere that ratings and text reviews miss.</p></div>
+            <div class="card"><h3 data-lang="zh">商家曝光价值</h3><h3 data-lang="en">Business value</h3><p data-lang="zh">商家得到更真实的场景曝光，也更容易吸引已经有兴趣的用户。</p><p data-lang="en">Local businesses gain authentic exposure and intent-driven traffic.</p></div>
+          </div>
+        </div>
+      </div>
+      <span class="slide-number">06</span>
+    </section>
+
+    <section class="slide" id="s7">
+      <div class="canvas split">
+        <div>
+          <p class="eyebrow">Benchmark 3 / Beli</p>
+          <h2 data-lang="zh">Beli：以朋友关系和个人口味提升推荐可信度</h2>
+          <h2 data-lang="en">Beli makes restaurant discovery social and taste-based.</h2>
+          <div class="grid-2" style="margin-top:clamp(14px,2vh,24px);">
+            <div class="card"><h3 data-lang="zh">个人记录</h3><h3 data-lang="en">Track</h3><p data-lang="zh">用户把去过、想去、喜欢的餐厅都存下来，慢慢形成自己的餐厅清单。</p><p data-lang="en">Users track where they have been and what they want to try.</p></div>
+            <div class="card"><h3 data-lang="zh">口味排序</h3><h3 data-lang="en">Rank</h3><p data-lang="zh">排名、榜单、收藏让餐厅选择变成可以展示和分享的个人品味。</p><p data-lang="en">Ranking and lists make dining taste legible and shareable.</p></div>
+            <div class="card"><h3 data-lang="zh">朋友信任</h3><h3 data-lang="en">Friends</h3><p data-lang="zh">相比陌生人的星级评分，朋友偏好往往更能建立真实信任。</p><p data-lang="en">Friend-based recommendations often feel more trusted than anonymous ratings.</p></div>
+            <div class="card"><h3 data-lang="zh">复访动机</h3><h3 data-lang="en">Retention</h3><p data-lang="zh">每一次外出就餐都能回到产品里记录，形成持续使用理由。</p><p data-lang="en">Every outing enriches the user’s personal taste graph.</p></div>
+          </div>
+        </div>
+        <div class="phone-row">
+          <div class="phone small-phone"><img src="assets/beli-2.png" alt="Beli app screenshot from App Store"></div>
+          <div class="phone"><img src="assets/beli-1.png" alt="Beli app screenshot from App Store"></div>
+          <div class="phone small-phone"><img src="assets/beli-3.png" alt="Beli app screenshot from App Store"></div>
+        </div>
+      </div>
+      <span class="slide-number">07</span>
+    </section>
+
+    <section class="slide" id="s8">
+      <div class="canvas split">
+        <div class="phone-row">
+          <div class="phone small-phone"><img src="assets/fever-2.jpg" alt="Fever app screenshot from App Store"></div>
+          <div class="phone"><img src="assets/fever-1.jpg" alt="Fever app screenshot from App Store"></div>
+          <div class="phone small-phone"><img src="assets/fever-3.jpg" alt="Fever app screenshot from App Store"></div>
+        </div>
+        <div>
+          <p class="eyebrow">Benchmark 4 / Fever</p>
+          <h2 data-lang="zh">Fever：将城市体验从发现推进到报名与到场</h2>
+          <h2 data-lang="en">Fever moves city discovery into booking and attendance.</h2>
+          <div class="grid-2" style="margin-top:clamp(14px,2vh,24px);">
+            <div class="card"><h3 data-lang="zh">体验供给</h3><h3 data-lang="en">Event inventory</h3><p data-lang="zh">独家、限时、有主题的体验，会给用户一个“现在就去”的理由。</p><p data-lang="en">Exclusive and time-bound experiences create urgency.</p></div>
+            <div class="card"><h3 data-lang="zh">达人分发</h3><h3 data-lang="en">Ambassadors</h3><p data-lang="zh">创作者和本地达人负责把活动带到更合适的人群面前。</p><p data-lang="en">Creators and ambassadors extend reach and social proof.</p></div>
+            <div class="card"><h3 data-lang="zh">合作入口</h3><h3 data-lang="en">Partner channels</h3><p data-lang="zh">为活动方、场地和品牌方提供清晰合作方式，方便持续扩充供给。</p><p data-lang="en">Partnership paths serve event owners, venues, and brands.</p></div>
+            <div class="card"><h3 data-lang="zh">转化数据</h3><h3 data-lang="en">Action data</h3><p data-lang="zh">报名、购票、到场，比单纯浏览更能说明用户真实兴趣。</p><p data-lang="en">Ticketing and attendance data reveal stronger intent than browsing.</p></div>
+          </div>
+        </div>
+      </div>
+      <span class="slide-number">08</span>
+    </section>
+
+    <section class="slide" id="s9">
+      <div class="canvas">
+        <p class="eyebrow">Activation infrastructure</p>
+        <h2 data-lang="zh">社群与活动工具覆盖关键运营环节</h2>
+        <h2 data-lang="en">Community and event tools cover key activation steps.</h2>
+        <div class="tool-matrix">
+          <div class="tool-card">
+            <div>
+              <h3>Discord</h3>
+              <div class="role" data-lang="zh">长期社群阵地</div>
+              <div class="role" data-lang="en">Long-term community home</div>
+              <p data-lang="zh">适合做频道、角色、权限、bot、核心用户分层和反馈收集。它承接的是活动前后的持续关系。</p>
+              <p data-lang="en">Useful for channels, roles, bots, power-user tiers, feedback, and ongoing community engagement before and after events.</p>
+            </div>
+            <span class="tag">Retention</span>
+          </div>
+          <div class="tool-card">
+            <div>
+              <h3>Geneva</h3>
+              <div class="role" data-lang="zh">本地兴趣小组</div>
+              <div class="role" data-lang="en">Local interest groups</div>
+              <p data-lang="zh">更像城市生活方式小组，适合围绕美食、city walk、weekend plans 等场景聚集同好。</p>
+              <p data-lang="en">Closer to lifestyle-based local groups around food, city walks, weekend plans, and shared interests.</p>
+            </div>
+            <span class="tag">Lifestyle clusters</span>
+          </div>
+          <div class="tool-card">
+            <div>
+              <h3>Partiful</h3>
+              <div class="role" data-lang="zh">轻量活动邀请</div>
+              <div class="role" data-lang="en">Lightweight social invites</div>
+              <p data-lang="zh">适合朋友局、小型 meetup、party、casual event。优势是门槛低、社交感强、容易转发。</p>
+              <p data-lang="en">Best for casual meetups, parties, and social gatherings where RSVP should feel lightweight and shareable.</p>
+            </div>
+            <span class="tag">RSVP</span>
+          </div>
+          <div class="tool-card">
+            <div>
+              <h3>Luma</h3>
+              <div class="role" data-lang="zh">结构化活动管理</div>
+              <div class="role" data-lang="en">Structured event ops</div>
+              <p data-lang="zh">适合正式 meetup、workshop、community event，能处理报名、提醒、嘉宾名单和 check-in。</p>
+              <p data-lang="en">Strong for meetups, workshops, reminders, attendee lists, check-in, and more structured community events.</p>
+            </div>
+            <span class="tag">Event ops</span>
+          </div>
+        </div>
+        <div class="tool-note">
+          <p data-lang="zh">这些工具共同覆盖了活动运营的几个关键环节：长期社群、兴趣分层、活动邀请、报名提醒、到场管理和活动后关系维护。</p>
+          <p data-lang="en">Together, these tools cover the core operating steps behind community activation: ongoing community, interest clusters, invites, RSVP, reminders, attendance, and post-event follow-up.</p>
+        </div>
+      </div>
+      <span class="slide-number">09</span>
+    </section>
+
+    <section class="slide" id="s10">
+      <div class="canvas">
+        <p class="eyebrow">User participation triggers</p>
+        <h2 data-lang="zh">用户参与来自明确的身份、价值和回报</h2>
+        <h2 data-lang="en">Participation starts with clear identity, value, and reward.</h2>
+        <div class="trigger-grid">
+          <div class="trigger-card">
+            <div>
+              <h3>Yelp Elite</h3>
+              <div class="why" data-lang="zh">身份感 + 本地圈层</div>
+              <div class="why" data-lang="en">Status + belonging</div>
+              <p data-lang="zh">把最爱探索、最爱写点评的人变成 Elite。用户得到身份、线下活动和本地社交，平台得到高质量点评和口碑。</p>
+              <p data-lang="en">Turns active reviewers into Elite members. Users get status, events, and local connections; Yelp gets trusted local content.</p>
+            </div>
+          </div>
+          <div class="trigger-card">
+            <div>
+              <h3>Atmosfy</h3>
+              <div class="why" data-lang="zh">短视频曝光 + 奖励</div>
+              <div class="why" data-lang="en">Video reach + rewards</div>
+              <p data-lang="zh">让用户顺手拍餐厅、酒吧、活动现场。视频会被附近的人看到，还能积累奖励和个人 video passport。</p>
+              <p data-lang="en">Makes quick place videos useful. Creators get local reach, rewards, and a video passport of where they have been.</p>
+            </div>
+          </div>
+          <div class="trigger-card">
+            <div>
+              <h3>Beli</h3>
+              <div class="why" data-lang="zh">个人记录 + 朋友信任</div>
+              <div class="why" data-lang="en">Personal memory + friend trust</div>
+              <p data-lang="zh">用户先为自己记录吃过和想吃的餐厅，再通过榜单、taste profile 和朋友动态形成复访理由。</p>
+              <p data-lang="en">Starts as a personal restaurant tracker, then becomes social through rankings, taste profiles, and friend activity.</p>
+            </div>
+          </div>
+          <div class="trigger-card">
+            <div>
+              <h3>Fever</h3>
+              <div class="why" data-lang="zh">免费体验 + 佣金</div>
+              <div class="why" data-lang="en">Access + commissions</div>
+              <p data-lang="zh">达人有活动体验、折扣码和佣金，所以愿意持续帮平台把城市体验推荐给合适的人。</p>
+              <p data-lang="en">Creators get event access, discount codes, and commissions, so they have a concrete reason to promote experiences.</p>
+            </div>
+          </div>
+          <div class="trigger-card">
+            <div>
+              <h3>Local Guides</h3>
+              <div class="why" data-lang="zh">微任务 + 等级</div>
+              <div class="why" data-lang="en">Micro-tasks + levels</div>
+              <p data-lang="zh">Google 把贡献拆成评分、照片、视频、问答、改营业时间等小动作，用积分、等级和徽章降低参与门槛。</p>
+              <p data-lang="en">Google breaks contribution into small actions: ratings, photos, videos, answers, edits, points, levels, and badges.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="slide-number">10</span>
+    </section>
+
+    <section class="slide" id="s11">
+      <div class="canvas">
+        <p class="eyebrow">Transferable growth levers</p>
+        <h2 data-lang="zh">可迁移的增长动作：身份、贡献、活动与合作</h2>
+        <h2 data-lang="en">Transferable levers: identity, contribution, events, and partners.</h2>
+        <div class="translation-grid">
+          <div class="translation-card">
+            <span class="num">01</span>
+            <h3 data-lang="zh">核心用户身份</h3><h3 data-lang="en">User identity</h3>
+            <p data-lang="zh">Local Explorer 机制可以为高意愿用户提供活动优先权、城市任务、展示空间和贡献认可。</p>
+            <p data-lang="en">A Local Explorer layer can give high-intent users access, missions, visibility, and recognition.</p>
+          </div>
+          <div class="translation-card">
+            <span class="num">02</span>
+            <h3 data-lang="zh">轻量贡献机制</h3><h3 data-lang="en">Lightweight contribution</h3>
+            <p data-lang="zh">把贡献动作拆小：vibe tag、10 秒视频、一个实用信息，都比完整长帖更容易触发参与。</p>
+            <p data-lang="en">Break contribution into smaller actions: vibe tags, 10-second clips, or one useful detail are easier than full reviews.</p>
+          </div>
+          <div class="translation-card">
+            <span class="num">03</span>
+            <h3 data-lang="zh">个人地点地图</h3><h3 data-lang="en">Personal place map</h3>
+            <p data-lang="zh">date night、cafe work、weekend plan 等场景可以逐步沉淀为用户自己的本地生活地图。</p>
+            <p data-lang="en">Date-night, cafe-work, and weekend-plan saves can become a user's personal local lifestyle map.</p>
+          </div>
+          <div class="translation-card">
+            <span class="num">04</span>
+            <h3 data-lang="zh">活动转化链路</h3><h3 data-lang="en">Event activation loop</h3>
+            <p data-lang="zh">活动承接的是转化链路：下载、保存地点、发内容、拉朋友和活动后复访。</p>
+            <p data-lang="en">Events should drive activation: downloads, saves, posts, invites, and post-event repeat usage.</p>
+          </div>
+          <div class="translation-card">
+            <span class="num">05</span>
+            <h3 data-lang="zh">商家合作价值</h3><h3 data-lang="en">Merchant value</h3>
+            <p data-lang="zh">商家合作价值可以从曝光延伸到真实到场、内容素材、用户反馈和后续复访机会。</p>
+            <p data-lang="en">Merchant value can extend from exposure to foot traffic, content, feedback, and repeat visits.</p>
+          </div>
+        </div>
+      </div>
+      <span class="slide-number">11</span>
+    </section>
+
+    <section class="slide" id="s12">
+      <div class="canvas">
+        <p class="eyebrow">Wanderboat opportunity</p>
+        <h2 data-lang="zh">城市增长的切入点：高密度本地网络</h2>
+        <h2 data-lang="en">City growth starts with dense local networks.</h2>
+        <div class="grid-3" style="margin-top:clamp(18px,3vh,32px);">
+          <div class="card">
+            <h3 data-lang="zh">本地探索者计划</h3><h3 data-lang="en">Local Explorer Flywheel</h3>
+            <p data-lang="zh">先招募一批 foodie、学生、创作者和城市玩家，给他们身份、任务和展示空间。</p>
+            <p data-lang="en">Recruit foodies, students, creators, and local explorers; give them identity, missions, and visible contribution.</p>
+          </div>
+          <div class="card">
+            <h3 data-lang="zh">线下体验活动</h3><h3 data-lang="en">Offline Activation Flywheel</h3>
+            <p data-lang="zh">用 city walk、food crawl、date-night route 这类小而精的活动，把线上兴趣变成真实关系。</p>
+            <p data-lang="en">Use food crawls, city walks, and date-night routes to turn online interest into real relationships.</p>
+          </div>
+          <div class="card">
+            <h3 data-lang="zh">商家合作内容</h3><h3 data-lang="en">Merchant Content Flywheel</h3>
+            <p data-lang="zh">和餐厅、咖啡店、活动空间合作，用福利和体验换来真实内容、用户到场和本地口碑。</p>
+            <p data-lang="en">Use merchant perks, venues, and experiences to generate content, activation, and local trust.</p>
+          </div>
+        </div>
+        <div class="quote-box" style="margin-top:clamp(18px,3vh,34px);">
+          <p data-lang="zh">AI 能帮用户更快找到选择；社区能让用户更相信这个选择。</p>
+          <p data-lang="en">AI reduces search friction. Community creates local trust.</p>
+        </div>
+      </div>
+      <span class="slide-number">12</span>
+    </section>
+
+    <section class="slide" id="s13">
+      <div class="canvas">
+        <p class="eyebrow">60-day Bay Area pilot</p>
+        <h2 data-lang="zh">60 天 Bay Area 试点：验证本地探索者密度</h2>
+        <h2 data-lang="en">60-day Bay Area pilot: validating local explorer density.</h2>
+        <div class="timeline">
+          <div class="phase-card">
+            <div class="week">Week 1-2</div>
+            <h3 data-lang="zh">用户和场景 mapping</h3><h3 data-lang="en">Map users and scenes</h3>
+            <ul data-lang="zh">
+              <li>试用产品，拆用户 journey。</li>
+              <li>访谈 10-15 位学生、foodies、creators、young professionals。</li>
+              <li>建立 food、cafe、date night、weekend、student life、startup scene map。</li>
+              <li>找 20-30 个商家/场地，30-50 位 local explorers。</li>
+            </ul>
+            <ul data-lang="en">
+              <li>Use the product and map the user journey.</li>
+              <li>Interview 10-15 students, foodies, creators, and young professionals.</li>
+              <li>Build a Bay Area scene map: food, cafes, date night, weekend, student life, startups.</li>
+              <li>Identify 20-30 merchants or venues and 30-50 local explorers.</li>
+            </ul>
+          </div>
+          <div class="phase-card">
+            <div class="week">Week 3-6</div>
+            <h3 data-lang="zh">小规模活动验证</h3><h3 data-lang="en">Run small activations</h3>
+            <ul data-lang="zh">
+              <li>SF Hidden Gems Food Crawl。</li>
+              <li>Palo Alto Cafe Work Session。</li>
+              <li>Bay Area Date Night Route / Weekend Explorer Meetup。</li>
+              <li>每场都控制规模，重点看参与质量和内容沉淀。</li>
+            </ul>
+            <ul data-lang="en">
+              <li>SF Hidden Gems Food Crawl.</li>
+              <li>Palo Alto Cafe Work Session.</li>
+              <li>Bay Area Date Night Route / Weekend Explorer Meetup.</li>
+              <li>Keep each event focused and measure quality, not only attendance.</li>
+            </ul>
+          </div>
+          <div class="phase-card">
+            <div class="week">Week 7-8</div>
+            <h3 data-lang="zh">形成城市 playbook</h3><h3 data-lang="en">Turn learning into playbook</h3>
+            <ul data-lang="zh">
+              <li>总结哪些用户最活跃。</li>
+              <li>判断哪类活动最容易带来内容和复访。</li>
+              <li>确认哪类商家最愿意合作。</li>
+              <li>形成 Bay Area Local Explorer Playbook。</li>
+            </ul>
+            <ul data-lang="en">
+              <li>Identify the most active user segments.</li>
+              <li>Find which event types drive content and repeat usage.</li>
+              <li>Understand which merchants are easiest to partner with.</li>
+              <li>Build a Bay Area Local Explorer Playbook.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <span class="slide-number">13</span>
+    </section>
+
+    <section class="slide" id="s14">
+      <div class="canvas">
+        <p class="eyebrow">Post-event loop</p>
+        <h2 data-lang="zh">线下活动后的内容沉淀与复访机制</h2>
+        <h2 data-lang="en">Post-event content and repeat usage loop</h2>
+        <div class="output-grid">
+          <div class="output-card">
+            <h3>POI List</h3>
+            <p data-lang="zh">把活动路线沉淀成可保存、可分享、可复用的地点清单。</p>
+            <p data-lang="en">Turn each route into a saveable, shareable, reusable place list.</p>
+          </div>
+          <div class="output-card">
+            <h3>Photo / Video</h3>
+            <p data-lang="zh">收集真实氛围素材，让地点是否匹配用户需求变得更直观。</p>
+            <p data-lang="en">Capture real atmosphere so users can judge the vibe faster.</p>
+          </div>
+          <div class="output-card">
+            <h3>User Feedback</h3>
+            <p data-lang="zh">记录用户搜索、决策、到场和分享过程里的具体卡点。</p>
+            <p data-lang="en">Collect concrete friction points across search, decision, attendance, and sharing.</p>
+          </div>
+          <div class="output-card">
+            <h3>Community Talk</h3>
+            <p data-lang="zh">把一次活动变成后续讨论：下次去哪、谁来带队、哪些地方值得补充。</p>
+            <p data-lang="en">Turn one activation into the next discussion: where next, who hosts, what to add.</p>
+          </div>
+          <div class="output-card">
+            <h3>Referral Pool</h3>
+            <p data-lang="zh">让参与者推荐下一批本地探索者，逐步扩大高质量用户圈层。</p>
+            <p data-lang="en">Ask attendees to nominate the next wave of local explorers.</p>
+          </div>
+        </div>
+      </div>
+      <span class="slide-number">14</span>
+    </section>
+
+    <section class="slide" id="s15">
+      <div class="canvas">
+        <p class="eyebrow">Pilot scorecard</p>
+        <h2 data-lang="zh">试点评估：用户、内容、活动与合作质量</h2>
+        <h2 data-lang="en">Pilot scorecard: users, content, activation, and partner quality.</h2>
+        <div class="score-grid">
+          <div class="score-card">
+            <h3 data-lang="zh">用户密度</h3><h3 data-lang="en">User density</h3>
+            <p data-lang="zh">招募 local explorers 数量；活跃贡献者比例；活动后加入社区的人数。</p>
+            <p data-lang="en">Local explorers recruited; active contributor ratio; new community members after events.</p>
+          </div>
+          <div class="score-card">
+            <h3 data-lang="zh">活动质量</h3><h3 data-lang="en">Event quality</h3>
+            <p data-lang="zh">RSVP 到到场率；用户反馈质量；下一场活动的自然推荐人数。</p>
+            <p data-lang="en">RSVP-to-attendance rate; feedback quality; organic referrals for the next event.</p>
+          </div>
+          <div class="score-card">
+            <h3 data-lang="zh">内容供给</h3><h3 data-lang="en">Content supply</h3>
+            <p data-lang="zh">每场活动产生的地点清单、照片、视频、推荐和社区讨论。</p>
+            <p data-lang="en">POI lists, photos, videos, recommendations, and discussion generated per activation.</p>
+          </div>
+          <div class="score-card">
+            <h3 data-lang="zh">留存和合作</h3><h3 data-lang="en">Retention & partners</h3>
+            <p data-lang="zh">活动后再次使用 Wanderboat 的比例；商家继续合作意愿；可复制的合作模板。</p>
+            <p data-lang="en">Post-event repeat usage; merchant willingness to continue; repeatable partnership package.</p>
+          </div>
+        </div>
+      </div>
+      <span class="slide-number">15</span>
+    </section>
+
+    <section class="slide" id="s16">
+      <div class="canvas">
+        <p class="eyebrow">Evidence & sources</p>
+        <h2 data-lang="zh">公开资料与证据来源</h2>
+        <h2 data-lang="en">Public sources and evidence trail</h2>
+        <div class="source-grid">
+          <div class="source-card"><b>App screenshots</b><a href="https://apps.apple.com/us/app/yelp-food-services-reviews/id284910350">Yelp App Store</a><br><a href="https://apps.apple.com/us/app/beli/id1478375386">Beli App Store</a><br><a href="https://apps.apple.com/us/app/fever-events-tickets/id497702817">Fever App Store</a><br><a href="https://apps.apple.com/us/app/eventbrite-organizer/id368260521">Eventbrite Organizer App Store</a></div>
+          <div class="source-card"><b>Community mechanics</b><a href="https://blog.yelp.com/community/how-to-join-the-yelp-elite-squad/">Yelp Elite Squad</a><br><a href="https://atmosfy.io/creators">Atmosfy Creators</a><br><a href="https://business.feverup.com/ambassadors-influencers/">Fever Ambassadors</a><br><a href="https://maps.google.com/localguides/">Google Local Guides</a></div>
+          <div class="source-card"><b>Scale signals</b><a href="https://blog.google/company-news/inside-google/message-ceo/alphabet-earnings-q3-2024/">Google Maps 2B+ users</a><br><a href="https://www.yelp-ir.com/">Yelp investor relations</a><br><a href="https://www.sec.gov/Archives/edgar/data/1475115/000147511525000026/eb-20241231.htm">Eventbrite 2024 10-K</a><br><a href="https://techcrunch.com/2023/08/09/atmosfy-an-app-that-helps-you-discover-local-businesses-through-short-from-video-raises-12m/">Atmosfy TechCrunch</a></div>
+          <div class="source-card"><b>Tools layer</b><a href="https://discord.com/">Discord</a><br><a href="https://www.geneva.com/">Geneva</a><br><a href="https://partiful.com/">Partiful</a><br><a href="https://luma.com/">Luma</a></div>
+          <div class="source-card"><b>Wanderboat context</b><a href="https://wanderboat.ai/">Wanderboat official site</a><br><a href="https://apps.apple.com/us/app/wanderboat-local-guide/id6736818361">Wanderboat App Store</a><br><a href="https://pressadvantage.com/story/85093-wanderboat-launches-2-0-with-social-local-ai-map-to-end-doomscrolling-for-local-gems">Wanderboat 2.0 PR</a><br><a href="https://www.sec.gov/Archives/edgar/data/1992555/000101376225002347/xslFormDX01/primary_doc.xml">UTA AI SEC Form D</a></div>
+        </div>
+        <p class="small" style="margin-top:16px;" data-lang="zh">数据主要来自公开披露、应用商店和媒体报道，用于判断大致量级和行业位置；不同来源的统计口径可能存在差异。</p>
+        <p class="small" style="margin-top:16px;" data-lang="en">Figures are based on public disclosures, app stores, and media coverage. They are directional signals, and methodologies may vary by source.</p>
+      </div>
+      <span class="slide-number">16</span>
+    </section>
+  </main>
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    const zhBtn = document.getElementById('zhBtn');
+    const enBtn = document.getElementById('enBtn');
+    const setLang = (lang) => {
+      document.body.classList.toggle('lang-en', lang === 'en');
+      document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+      zhBtn.classList.toggle('active', lang === 'zh');
+      enBtn.classList.toggle('active', lang === 'en');
+      localStorage.setItem('wbDeckLang', lang);
+    };
+    zhBtn.addEventListener('click', () => setLang('zh'));
+    enBtn.addEventListener('click', () => setLang('en'));
+    setLang(localStorage.getItem('wbDeckLang') || 'zh');
+
+    const currentIndex = () => {
+      const y = window.scrollY + window.innerHeight / 2;
+      return Math.max(0, slides.findIndex(s => s.offsetTop + s.offsetHeight > y));
+    };
+    const go = (delta) => {
+      const next = Math.min(slides.length - 1, Math.max(0, currentIndex() + delta));
+      slides[next].scrollIntoView({ behavior: 'smooth' });
+    };
+    document.getElementById('prevBtn').addEventListener('click', () => go(-1));
+    document.getElementById('nextBtn').addEventListener('click', () => go(1));
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(1); }
+      if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); }
+      if (e.key.toLowerCase() === 'e') setLang('en');
+      if (e.key.toLowerCase() === 'z') setLang('zh');
+    });
+  </script>
+</body>
+</html>
